@@ -1,0 +1,195 @@
+<div class="annotation-view">
+  <mat-card class="conversation">
+    <!-- Loading State -->
+    <div class="conversation-loader" *ngIf="isLoading && !currentTrace?.conversation">
+      <mat-progress-spinner mode="indeterminate" diameter="50"></mat-progress-spinner>
+      <p>Loading conversation...</p>
+    </div>
+
+    <!-- Main Content -->
+    <ng-container *ngIf="!isLoading || currentTrace?.conversation">
+      <!-- Toolbar with Run ID & Pagination -->
+      <mat-toolbar class="conversation-toolbar">
+        <mat-toolbar-row>
+          <mat-chip-row
+            *ngIf="currentTrace?.id"
+            (click)="copyRunId(currentTrace!.id)"
+            [highlighted]="runIdCopied">
+            <mat-icon matChipAvatar>{{ runIdCopied ? 'check' : 'content_copy' }}</mat-icon>
+            <span>run id:</span>
+            <span style="margin-left: 6px;">{{ runIdCopied ? 'Copied!' : currentTrace!.id }}</span>
+          </mat-chip-row>
+        </mat-toolbar-row>
+
+        <!-- Token Metrics -->
+        <mat-toolbar-row
+          *ngIf="currentTrace?.metrics?.tokens">
+          <mat-chip-set>
+            <mat-chip>
+              <span class="metric-icon">📥</span>
+              <strong>{{ currentTrace!.metrics!.tokens.input | number }}</strong>
+              <span class="metric-label">input</span>
+            </mat-chip>
+
+            <mat-chip>
+              <span class="metric-icon">🤖</span>
+              <strong>{{ currentTrace!.metrics!.tokens.output | number }}</strong>
+              <span class="metric-label">
+                output ({{ currentTrace!.metrics!.tokens.outputPercent }}%)
+              </span>
+            </mat-chip>
+
+            <mat-chip>
+              <span class="metric-icon">📊</span>
+              <strong>{{ currentTrace!.metrics!.tokens.total | number }}</strong>
+              <span class="metric-label">total</span>
+            </mat-chip>
+
+            <mat-chip
+              *ngIf="currentTrace!.metrics!.cost > 0"
+              class="metric-cost">
+              <span class="metric-icon">💰</span>
+              <strong>{{ formatCost(currentTrace!.metrics!.cost) }}</strong>
+              <span class="metric-label">cost</span>
+            </mat-chip>
+          </mat-chip-set>
+        </mat-toolbar-row>
+      </mat-toolbar>
+
+      <!-- Conversation Content -->
+      <div
+        class="conversation-content"
+        cdkScrollable
+        [innerHTML]="conversationHtml">
+      </div>
+
+      <!-- Previous History Trigger -->
+      <div class="previous-history-trigger" *ngIf="hasPreviousHistory">
+        <button
+          mat-stroked-button
+          cdkOverlayOrigin
+          #trigger="cdkOverlayOrigin"
+          (click)="togglePreviousHistory()"
+          class="expand-history-btn">
+          <mat-icon>{{ isPreviousHistoryOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+          <span style="display: flex; align-items: center; gap: 16px; width: 100%;">
+            <span>Previous Conversation</span>
+            <span class="history-count">
+              {{ previousHistoryCount }} earlier turn{{ previousHistoryCount !== 1 ? 's' : '' }}
+            </span>
+          </span>
+        </button>
+      </div>
+    </ng-container>
+  </mat-card>
+
+  <!-- Previous History Side Drawer -->
+  <div class="drawer-backdrop" *ngIf="isPreviousHistoryOpen" [@backdropFade] (click)="closePreviousHistory()"></div>
+
+  <div class="drawer-container" *ngIf="isPreviousHistoryOpen" [@drawerSlide]>
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <mat-icon class="drawer-icon">history</mat-icon>
+        <div class="drawer-title-text">
+          <h2>Previous Conversation</h2>
+          <span class="drawer-subtitle">{{ previousHistoryCount }} earlier turn{{ previousHistoryCount !== 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <div class="keyboard-hint">
+          <kbd>Esc</kbd> to close
+        </div>
+        <button
+          mat-icon-button
+          (click)="closePreviousHistory()"
+          class="close-drawer-btn"
+          aria-label="Close previous history">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+    <div class="drawer-content" [class.jumping]="isJumping">
+      <div [innerHTML]="previousHistoryHtml"></div>
+    </div>
+  </div>
+
+  <!-- Compact Annotation Block -->
+  <mat-card class="panel compact-annotation-panel">
+    <mat-card-content>
+      <div class="compact-annotation-wrapper">
+        <!-- Notes Field -->
+        <mat-form-field appearance="outline" class="notes-field-compact">
+          <mat-label>Notes</mat-label>
+          <textarea
+            matInput
+            [(ngModel)]="notes"
+            (ngModelChange)="onNotesChange()"
+            [placeholder]="notesPlaceholder"
+            rows="2"
+            maxlength="200"
+            cdkTextareaAutosize
+            [disabled]="isLoading"
+          ></textarea>
+          <mat-hint align="end">{{ notes.length }}/200</mat-hint>
+        </mat-form-field>
+
+        <!-- Action Buttons Row -->
+        <div class="compact-buttons-row">
+          <button
+            mat-raised-button
+            class="btn-good-compact"
+            [class.selected]="verdict === 'good'"
+            (click)="setVerdict('good')"
+            [disabled]="isLoading">
+            <mat-icon>thumb_up</mat-icon>
+            <span>Good</span>
+          </button>
+
+          <button
+            mat-raised-button
+            class="btn-bad-compact"
+            [class.selected]="verdict === 'bad'"
+            (click)="setVerdict('bad')"
+            [disabled]="isLoading">
+            <mat-icon>thumb_down</mat-icon>
+            <span>Bad</span>
+          </button>
+
+          <button
+            mat-raised-button
+            color="primary"
+            class="btn-save-compact"
+            (click)="onSave()"
+            [disabled]="!canSave() || isLoading">
+            <mat-icon>save</mat-icon>
+            <span>Save</span>
+          </button>
+
+          <button
+            mat-stroked-button
+            class="btn-dataset-compact"
+            (click)="onAddToDataset()"
+            [disabled]="isAddingToDataset || addedToDataset || isLoading">
+            <mat-icon>dataset</mat-icon>
+            <span>Dataset</span>
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Dataset Dialog -->
+<ng-container *ngIf="showDatasetDialog">
+  <app-dataset-dialog
+    [datasetScope]="datasetScope"
+    [includeSystemPrompts]="includeSystemPrompts"
+    [customDatasetName]="customDatasetName"
+    [currentDate]="currentDate"
+    (dataScopeChange)="datasetScope = $event"
+    (includeSystemPromptsChange)="includeSystemPrompts = $event"
+    (customDatasetNameChange)="customDatasetName = $event"
+    (confirm)="confirmAddToDataset()"
+    (cancel)="cancelDatasetDialog()">
+  </app-dataset-dialog>
+</ng-container>

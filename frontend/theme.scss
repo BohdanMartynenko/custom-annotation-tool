@@ -1,0 +1,130 @@
+@use '@angular/material' as mat;
+
+// Include core Material styles (only once per app)
+@include mat.core();
+
+// Strong focus indicators for WCAG 2.1 AA compliance
+@include mat.strong-focus-indicators((
+  border-style: solid,
+  border-width: 3px,
+  border-radius: 4px,
+));
+
+// Modern, sophisticated color palette - inspired by Google Material Design 3
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$violet-palette,      // Sophisticated violet
+      tertiary: mat.$cyan-palette,       // Mint/cyan accent
+      theme-type: light,
+    ),
+    typography: (
+      plain-family: 'Inter, system-ui, -apple-system, sans-serif',
+      brand-family: 'Inter, system-ui, -apple-system, sans-serif',
+      bold-weight: 600,
+      medium-weight: 500,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
+
+  // Focus indicator - soft violet
+  @include mat.strong-focus-indicators-theme(#7c3aed);
+
+  // Custom token overrides for a refined, modern look
+  @include mat.theme-overrides((
+    // Primary - Softer indigo-blue for reduced eye strain
+    primary: #5b7fc7,
+    on-primary: #ffffff,
+    primary-container: #e8eef8,
+    on-primary-container: #1a3d6e,
+
+    // Surface colors - warm neutrals for comfort
+    surface: #f9f8f6,
+    on-surface: #2c2925,
+    surface-variant: #f3f1ed,
+    on-surface-variant: #65625d,
+    surface-container: #ffffff,
+    surface-container-low: #fefdfb,
+    surface-container-high: #eeebe6,
+
+    // Background - warm beige-white
+    background: #f9f8f6,
+    on-background: #2c2925,
+
+    // Borders - subtle, elegant
+    outline: #e6e3de,
+    outline-variant: #efede8,
+
+    // Secondary - Warmer sage green
+    secondary: #7b9e7b,
+    on-secondary: #ffffff,
+    secondary-container: #e8f2e8,
+    on-secondary-container: #2d5a2d,
+
+    // Tertiary - Warm amber for accents
+    tertiary: #d4a574,
+    on-tertiary: #ffffff,
+    tertiary-container: #fdf4e8,
+    on-tertiary-container: #5a4a2a,
+
+    // Error - Softer coral-red (friendlier than harsh red)
+    error: #d47963,
+    on-error: #ffffff,
+    error-container: #fff6f3,
+    on-error-container: #6b3a28,
+  ));
+
+  /* Application-specific comfort palette derived from Material tokens */
+  :root {
+    --app-surface: var(--mat-sys-surface);
+    --app-surface-elevated: var(--mat-sys-surface-container);
+    --app-surface-low: var(--mat-sys-surface-container-low);
+    --app-surface-high: var(--mat-sys-surface-container-high);
+    --app-outline: var(--mat-sys-outline-variant);
+    --app-outline-soft: color-mix(in srgb, var(--mat-sys-outline) 35%, transparent);
+    --app-text-primary: var(--mat-sys-on-surface);
+    --app-text-secondary: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent);
+    --app-text-tertiary: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent);
+
+    /* Indigo-blue palette variations for UI states */
+    --app-blue-light: #dfe8f5;
+    --app-blue-primary: #5b7fc7;
+    --app-blue-deep: #3d5a8e;
+
+    /* Accent colors - warmer tones */
+    --app-sage: #7b9e7b;
+    --app-sage-light: #e8f2e8;
+    --app-amber: #d4a574;
+    --app-amber-light: #fdf4e8;
+    --app-coral: #d47963;
+    --app-coral-light: #fff6f3;
+
+    --app-chip-bg: color-mix(in srgb, var(--mat-sys-secondary) 12%, var(--mat-sys-surface));
+    --app-chip-text: var(--mat-sys-secondary);
+
+    /* Message backgrounds - softer, warmer, easier on eyes */
+    --app-message-human-bg: #fef9f5;
+    --app-message-human-border: #e5d8ca;
+    --app-message-human-text: #3d2e1f;
+    --app-message-ai-bg: #f4f7fb;
+    --app-message-ai-text: #2d3f5a;
+    --app-message-ai-border: #cdd8e8;
+    --app-message-system-bg: #f0f5f0;
+    --app-message-system-border: #c8dcc8;
+    --app-focus-ring: color-mix(in srgb, var(--mat-sys-primary) 50%, transparent);
+  }
+}
+
+// Apply consistent theme background and text colors globally
+body {
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  margin: 0;
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+
+
